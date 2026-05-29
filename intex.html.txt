@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MV NAILS - Sistema de Apartados</title>
+  <style>
+    :root{
+      --rosa: #FF5A97;
+      --rosa-oscuro: #E84A89;
+      --blanco: #ffffff;
+      --gris: #f5f5f5;
+      --negro: #111;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family: Inter, system-ui, -apple-system, Arial, sans-serif;background: #fff4f9;}
+    header{background: linear-gradient(135deg, var(--rosa) 0%, #ffc6e0 60%); color:white; padding:20px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom: 4px solid #ffd6e4;}
+    header .brand{display:flex; align-items:center; gap:12px;}
+    header .brand img{width:52px;height:52px; object-fit:cover; border-radius:12px; border:2px solid white; background:white;}
+    header h1{font-size:1.4rem; margin:0;}
+    nav{width:100%; display:flex; gap:8px; justify-content:center; padding:8px 0 12px; flex-wrap:wrap;}
+    nav a{ text-decoration:none; color:white; background: rgba(255,255,255,.25); padding:8px 12px; border-radius:999px; font-weight:600; font-size:0.92rem;}
+    nav a:hover{ background: rgba(255,255,255,.5); }
+
+    main{padding:20px; max-width:1200px; margin:0 auto; color:#333;}
+    section{ background:white; border-radius:12px; padding:18px; margin:16px 0; box-shadow:0 2px 8px rgba(0,0,0,.05); border:1px solid #ffd9e9;}
+    h2{ color:var(--rosa); margin:6px 0 12px; font-size:1.25rem; }
+
+    /* Progreso de pasos */
+    .progreso{ height:10px; background:#f2d6e2; border-radius:6px; overflow:hidden; margin:8px 0 14px;}
+    .progreso .barra{ height:100%; width:0%; background: linear-gradient(90deg, var(--rosa), #ffd3e5); }
+
+    /* Formulario y secciones */
+    .grid{ display:grid; grid-template-columns: 1fr; gap:14px; }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.25fr .75fr; align-items: start; }
+    }
+    .card{ border:1px solid #f3c7d6; border-radius:12px; padding:14px; background: #fff; }
+    .row{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    label{ display:block; font-size:.92rem; margin-bottom:6px; color:#333;}
+    input, select, textarea{ padding:10px; border-radius:8px; border:1px solid #e6c7d6; width:100%; background:white; }
+    input:focus, select:focus, textarea:focus{ outline:2px solid var(--rosa); }
+
+    /* Servicios: listados con precios */
+    .servicio{ border:1px solid #f2c8d6; border-radius:10px; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fffafc; }
+    .servicio:hover{ background:#fff; }
+    .servicio .titulo{ font-weight:600; font-size:0.95rem; }
+    .servicio .precio{ font-family: monospace; font-size:0.92rem; color:#555; }
+
+    .section-sub{ margin-top:8px; padding:8px; border-radius:8px; background:#fff7fb; border:1px dashed #f0cbdc; }
+
+    /* Calendario de personal */
+    .staff{ border:1px solid #f0d1e3; border-radius:10px; padding:12px; background:#fff; }
+    .staff h3{ margin:0 0 8px; color:var(--rosa-oscuro); font-size:1rem; }
+    .time-slots{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .slot{ padding:8px 10px; border-radius:6px; background:#fbdfe8; border:1px solid #f0c0cb; cursor:pointer; }
+    .slot.selected{ background: var(--rosa); color:white; border-color: #f7a3b3; }
+
+    /* Resumen y Ticket */
+    #resumen{ background:#fff; border:1px solid #f0cbdc; border-radius:10px; padding:12px; }
+    #tablaVentas{ width:100%; border-collapse: collapse; margin-top:6px; }
+    #tablaVentas th, #tablaVentas td{ border:1px solid #f0cbdc; padding:8px; text-align:left; font-size:.92rem; }
+    #tablaVentas th{ background:#ffe3f0; }
+    .btn{ padding:10px 14px; border-radius:8px; border:0; cursor:pointer; font-weight:700; }
+    .btn.primary{ background: var(--rosa); color:white; }
+    .btn.secondary{ background:#f0e9f4; color:#333; }
+    .btn.danger{ background:#ff6b87; color:white; }
+
+    /* Footer nota */
+    footer{ text-align:center; color:#777; padding:18px 8px; font-size:.85rem; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <!-- Logo simple -->
+      <img src="https://dummyimage.com/80x80/ffffff/000000.png&text=MV" alt="MV NAILS Logo" />
+      <div>
+        <h1>MV NAILS – Salón de Uñas</h1>
+        <div style="font-size:.85rem; opacity:.9">Sistema de apartados y ventas diario</div>
+      </div>
+    </div>
+    <div aria-label="Rápido" style="display:flex; gap:8px; align-items:center;">
+      <span style="font-weight:600; color:#fff;">Paleta: Rosa &amp; Blanco</span>
+    </div>
+  </header>
+
+  <nav aria-label="Navegación principal">
+    <a href="#registro">Registro</a>
+    <a href="#servicios-basicos">Servicios básicos</a>
+    <a href="#calendario">Calendario</a>
+    <a href="#pagos-y-ticket">Pagos y Ticket</a>
+    <a href="#ventas-dia">Ventas del Día</a>
+  </nav>
+
+  <main>
+    <!-- 1) Registro de clientes potenciales (Pasos) -->
+    <section id="registro" class="card">
+      <h2>👤 Registro de clientes potenciales</h2>
+      <div class="progreso" aria-valuemax="100" aria-valuemin="0" aria-valuenow="20">
+        <div class="barra" style="width: 20%;"></div>
+      </div>
+      <p>Completa el nombre del cliente y algunos datos para crear el apartado. Este sistema simula un flujo de 5 pasos para facilitar la gestión.</p>
+
+      <div class="grid">
+        <form id="registroForm" class="card" onsubmit="return false;">
+          <div class="row" style="gap:12px;">
+            <div style="flex:1;">
+              <label for="nombre">Nombre del cliente</label>
+              <input type="text" id="nombre" placeholder="Ej.: Ana Martínez" required>
+            </div>
+            <div style="flex:1;">
+              <label for="telefono">Teléfono</label>
+              <input type="tel" id="telefono" placeholder="555-123-4567" required>
+            </div>
+          </div>
+          <div class="row" style="gap:12px;">
+            <div style="flex:1;">
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="correo@ejemplo.com" >
+            </div>
+            <div style="flex:1;">
+              <label for="comentarios">Comentarios / notas (opcional)</label>
+              <textarea id="comentarios" rows="2" placeholder="Ej.: alergias, preferencia de diseño, etc."></textarea>
+            </div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn primary" type="button" onclick="guardarRegistro()">Guardar registro</button>
+            <span id="registroStatus" style="font-size:.9rem; color:#555; align-self:center;"></span>
+          </div>
+
+          <!-- Sección de "multPaso" solo para fines de UI (no almacena en servidor) -->
+          <div class="section-sub" style="margin-top:12px;">
+            Paso 1/5: Registro creado. Procede a seleccionar servicios.
+          </div>
+        </form>
+
+        <!-- Resumen rápido del registro actual (cliente simulado) -->
+        <div class="card" id="resumenRegistro" style="min-height:110px;">
+          <strong>Registro actual</strong>
+          <div id="clienteActual" style="margin-top:6px; color:#444;">Ningún cliente registrado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2) Servicios básicos y diseño (Sección "Serviços básicos") -->
+    <section id="servicios-basicos" class="card">
+      <h2>🧰 Servicios básicos</h2>
+
+      <!-- Manicure y Pedicure -->
+      <div class="section-sub" style="margin-bottom:8px;">
+        <strong>Manicure y Pedicure</strong> — elige los servicios y el costo se calculará automáticamente.
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card" id="manicurePedicure">
+          <h3 style="margin-top:0;">Manicure y Pedicure</h3>
+
+          <!-- Manicure básico -->
+          <div class="servicio" data-price="160" title="Manicure básico (aprox. rango 120-200)">
+            <span class="titulo">Manicure básico</span>
+            <span class="precio">$160 (estimado)</span>
+            <input type="checkbox" class="sel" data-service="manicure_basico" onclick="actualizarTotal()" />
+          </div>
+
+          <!-- Pedicure básico -->
+          <div class="servicio" data-price="240" title="Pedicure básico (aprox. rango 180-300)">
+            <span class="titulo">Pedicure básico</span>
+            <span class="precio">$240 (estimado)</span>
+            <input type="checkbox" class="sel" data-service="pedicure_basico" onclick="actualizarTotal()" />
+          </div>
+
+          <!-- Corte y limado -->
+          <div class="servicio" data-price="75" title="Corte y limado de uñas">
+            <span class="titulo">Corte y limado de uñas</span>
+            <span class="precio">$75</span>
+            <input type="checkbox" class="sel" data-service="corte_limado" onclick="actualizarTotal()" />
+          </div>
+
+          <!-- Retiro de gelish -->
+          <div class="servicio" data-price="115" title="Retiro de gelish">
+            <span class="titulo">Retiro de gelish</span>
+            <span class="precio">$115</span>
+            <input type="checkbox" class="sel" data-service="retiro_gelish" onclick="actualizarTotal()" />
+          </div>
+
+          <!-- Exfoliación de manos -->
+          <div class="servicio" data-price="85" title="Exfoliación de manos">
+            <span class="titulo">Exfoliación de manos</span>
+            <span class="precio">$85</span>
+            <input type="checkbox" class="sel" data-service="exfoliacion" onclick="actualizarTotal()" />
+          </div>
+
+          <!-- Spa de manos -->
+          <div class="servicio" data-price="200" title="Spa de manos">
+            <span class="titulo">Spa de manos</span>
+            <span class="precio">$200</span>
+            <input type="checkbox" class="sel" data-service="spa_manos" onclick="actualizarTotal()" />
+          </div>
+        </div>
+
+        <!-- Uñas con gel/acrílico -->
+        <div class="card" id="uñasGelAcrilico">
+          <h3 style="margin-top:0;">Uñas con gel / acrílico</h3>
+
+          <div class="servicio" data-price="265" title="Aplicación de gelish">
+            <span class="titulo">Aplicación de gelish</span>
+            <span class="precio">$265</span>
+            <input type="checkbox" class="sel" data-service="gelish" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="470" title="Uñas acrílicas naturales">
+            <span class="titulo">Uñas acrílicas naturales</span>
+            <span class="precio">$470</span>
+            <input type="checkbox" class="sel" data-service="acrilico_naturales" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="680" title="Acrílico con diseño">
+            <span class="titulo">Acrílico con diseño</span>
+            <span class="precio">$680</span>
+            <input type="checkbox" class="sel" data-service="acrilico_diseno" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="340" title="Retoque de acrílico">
+            <span class="titulo">Retoque de acrílico</span>
+            <span class="precio">$340</span>
+            <input type="checkbox" class="sel" data-service="retoque_acril" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="350" title="Uñas press on personalizadas">
+            <span class="titulo">Uñas press on personalizadas</span>
+            <span class="precio">$350</span>
+            <input type="checkbox" class="sel" data-service="press_on" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="350" title="Baño de acrílico">
+            <span class="titulo">Baño de acrílico</span>
+            <span class="precio">$350</span>
+            <input type="checkbox" class="sel" data-service="banio_acrilico" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="650" title="Polygel">
+            <span class="titulo">Polygel</span>
+            <span class="precio">$650</span>
+            <input type="checkbox" class="sel" data-service="polygel" onclick="actualizarTotal()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Diseños y decoración -->
+      <div class="grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card" id="diseñosDecoracion" title="Diseños y decoración">
+          <h3 style="margin-top:0;">🎨 Diseños y decoración</h3>
+
+          <div class="servicio" data-price="85" title="Francesas (manos)">
+            <span class="titulo">Francesas</span>
+            <span class="precio">$85</span>
+            <input type="checkbox" class="sel" data-service="francesas_manos" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="50" title="Piedras o cristales (por selección)">
+            <span class="titulo">Piedras o cristales</span>
+            <span class="precio">+$50 (ej.: por diseño)</span>
+            <input type="checkbox" class="sel" data-service="piedras_cristales" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="10" title="Diseños a mano (por uña)">
+            <span class="titulo">Diseños a mano (por uña)</span>
+            <span class="precio">$10/uña</span>
+            <input type="checkbox" class="sel" data-service="diseños_mano" onclick="actualizarTotal()" />
+            <span style="font-size:.82rem; color:#666; margin-left:auto;"><em>Para usar, añade una cantidad de uñas en el siguiente campo si abunda</em></span>
+          </div>
+
+          <div class="servicio" data-price="130" title="Efecto espejo/cromado">
+            <span class="titulo">Efecto espejo/cromado</span>
+            <span class="precio">$130</span>
+            <input type="checkbox" class="sel" data-service="espejo_cromado" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="150" title="Efecto ojo de gato">
+            <span class="titulo">Efecto ojo de gato</span>
+            <span class="precio">$150</span>
+            <input type="checkbox" class="sel" data-service="ojo_gato" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="150" title="Glitter o encapsulado">
+            <span class="titulo">Glitter o encapsulado</span>
+            <span class="precio">$150</span>
+            <input type="checkbox" class="sel" data-service="glitter" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="260" title="Nail art 3D">
+            <span class="titulo">Nail art 3D</span>
+            <span class="precio">$260</span>
+            <input type="checkbox" class="sel" data-service="nailart3d" onclick="actualizarTotal()" />
+          </div>
+        </div>
+
+        <!-- Extras -->
+        <div class="card" id="extras" title="Extras">
+          <h3 style="margin-top:0;">🛍️ Extras</h3>
+
+          <div class="servicio" data-price="60" title="Aceite para cutícula">
+            <span class="titulo">Aceite para cutícula</span>
+            <span class="precio">$60</span>
+            <input type="checkbox" class="sel" data-service="aceite_cuticula" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="140" title="Cremas para manos y pies">
+            <span class="titulo">Cremas para manos y pies</span>
+            <span class="precio">$140</span>
+            <input type="checkbox" class="sel" data-service="cremas_manos_pies" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="300" title="Uñas press on">
+            <span class="titulo">Uñas press on</span>
+            <span class="precio">$300</span>
+            <input type="checkbox" class="sel" data-service="extras_presson" onclick="actualizarTotal()" />
+          </div>
+
+          <div class="servicio" data-price="190" title="Pestañas postizas">
+            <span class="titulo">Pestañas postizas</span>
+            <span class="precio">$190</span>
+            <input type="checkbox" class="sel" data-service="pestañas_postizas" onclick="actualizarTotal()" />
+          </div>
+        </div>
+      </div>
+
+      <hr />
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <strong>Resumen de selección:</strong> <span id="totalEstimado" style="font-family: monospace; color:#333;">$0</span>
+        </div>
+        <button class="btn primary" type="button" onclick="mostrarResumen()">Ver resumen completo</button>
+      </div>
+
+      <!-- Diseño específico de cantidad por diseños a mano (por uña) -->
+      <div class="section-sub" id="campoDibujoMano" style="display:none; margin-top:8px;">
+        <label for="cantManos">Cantidad de uñas para diseño a mano (por uña):</label>
+        <input type="number" id="cantManos" min="1" max="20" value="1" onchange="actualizarTotal()" />
+        <small>El precio por uñas es de $10 cada una.</small>
+      </div>
+
+    </section>
+
+    <!-- 3) Calendario y selección de personal -->
+    <section id="calendario" class="card">
+      <h2>🗓️ Calendario y personal</h2>
+      <p>Selecciona día y horario, además de la estilista a ser atendido/a.</p>
+
+      <div class="grid" style="gap:14px;">
+        <!-- Disponibilidad de Viridiana -->
+        <div class="staff" id="viridiana">
+          <h3>Viridiana Guerra</h3>
+          <div class="row" style="gap:8px;">
+            <label>
+              Fecha:
+              <input type="date" id="fechaVir" />
+            </label>
+            <label>
+              Hora disponible:
+              <select id="horaVir" onchange="validarHoraSeleccionada()">
+                <!-- opciones generadas por JS -->
+              </select>
+            </label>
+          </div>
+          <div class="time-slots" id="slotsVir" aria-label="Slots Viridiana"></div>
+        </div>
+
+        <!-- Disponibilidad de Maricruz -->
+        <div class="staff" id="maricruz">
+          <h3>Maricruz Lopez</h3>
+          <div class="row" style="gap:8px;">
+            <label>
+              Fecha:
+              <input type="date" id="fechaMar" />
+            </label>
+            <label>
+              Hora disponible:
+              <select id="horaMar" onchange="validarHoraSeleccionada()">
+                <!-- opciones generadas por JS -->
+              </select>
+            </label>
+          </div>
+          <div class="time-slots" id="slotsMar" aria-label="Slots Maricruz"></div>
+        </div>
+      </div>
+
+      <div class="section-sub" style="margin-top:10px;">
+        Nota: cada reserva se considera un bloque de aproximadamente 2 horas.
+      </div>
+    </section>
+
+    <!-- 4) Métodos de pago y ticket -->
+    <section id="pagos-y-ticket" class="card">
+      <h2>💳 Métodos de pago & Ticket</h2>
+      <div class="grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card" id="pago" style="min-height:180px;">
+          <h3 style="margin-top:0;">Métodos de pago</h3>
+          <div class="row" style="gap:8px; flex-wrap:wrap;">
+            <label><input type="radio" name="pago" value="efectivo" checked> Efectivo al momento</label>
+            <label><input type="radio" name="pago" value="transferencia"> Transferencia bancaria</label>
+            <label><input type="radio" name="pago" value="tarjeta"> Tarjeta de crédito/débito</label>
+            <label><input type="radio" name="pago" value="anticipo" id="anticipoRadio" onclick="toggleAnticipo(true)"> Anticipo</label>
+          </div>
+
+          <div id="campoAnticipo" style="display:none; margin-top:8px;">
+            <label for="montoAnticipo">Monto de anticipo (€):</label>
+            <input type="number" id="montoAnticipo" min="0" step="1" value="0" />
+            <small>Indica el anticipo si aplica. El resto se pagará al finalizar el servicio.</small>
+          </div>
+
+          <div style="margin-top:8px;">
+            <button class="btn primary" onclick="finalizarReserva()">Confirmar reserva</button>
+            <span id="statusReserva" style="margin-left:8px; color:#333; font-weight:600;"></span>
+          </div>
+        </div>
+
+        <div class="card" id="ticket" style="min-height:180px;">
+          <h3 style="margin-top:0;">Ticket de compra</h3>
+          <div id="ticketContenido" style="white-space:pre-wrap; font-family:monospace; font-size:.92rem;">
+            Aqui aparecerá un resumen de tu reserva y el ticket generado.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5) Ventas del día (exportable) -->
+    <section id="ventas-dia" class="card">
+      <h2>🧾 Ventas del día (exportable a Excel/CSV)</h2>
+      <p>Tabla de ventas registradas para hoy. Puedes exportar a CSV para Excel.</p>
+      <div class="card" style="padding:10px;">
+        <table id="tablaVentas" aria-label="Tabla de ventas">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Staff</th>
+              <th>Total estimado</th>
+              <th>Pago</th>
+              <th>Anticipo</th>
+            </tr>
+          </thead>
+          <tbody id="tablaVentasBody">
+            <!-- filas dinámicas -->
+          </tbody>
+        </table>
+        <div class="row" style="justify-content:flex-end; margin-top:8px;">
+          <button class="btn secondary" onclick="exportarTablaVentas()">Exportar a CSV</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MV NAILS • Prototipo de sistema de apartados
+  </footer>
+
+  <script>
+    // =======================
+    // Datos y utilidades
+    // =======================
+
+    const VERLAS = {
+      manicure_basico: { name: "Manicure básico", price: 160 },
+      pedicure_basico: { name: "Pedicure básico", price: 240 },
+      corte_limado: { name: "Corte y limado de uñas", price: 75 },
+      retiro_gelish: { name: "Retiro de gelish", price: 115 },
+      exfoliacion: { name: "Exfoliación de manos", price: 85 },
+      spa_manos: { name: "Spa de manos", price: 200 },
+      gelish: { name: "Aplicación de gelish", price: 265 },
+      acrilico_naturales: { name: "Uñas acrílicas naturales", price: 470 },
+      acrilico_diseno: { name: "Acrílico con diseño", price: 680 },
+      retoque_acril: { name: "Retoque de acrílico", price: 340 },
+      press_on: { name: "Uñas press on personalizadas", price: 350 },
+      banio_acrilico: { name: "Baño de acrílico", price: 350 },
+      polygel: { name: "Polygel", price: 650 },
+
+      francesas_manos: { name: "Francesas (manos)", price: 85 },
+      piedras: { name: "Piedras o cristales", price: 50 },
+      disenos_mano: { name: "Diseños a mano (por uña)","pricePerUnit":10 },
+      espejo_cromado: { name: "Efecto espejo/cromado", price: 130 },
+      ojo_gato: { name: "Efecto ojo de gato", price: 115 },
+      glitter: { name: "Glitter o encapsulado", price: 150 },
+      nailart3d: { name: "Nail art 3D", price: 260 },
+
+      aceite_cuticula: { name: "Aceite para cutícula", price: 60 },
+      cremas_manos_pies: { name: "Cremas para manos y pies", price: 140 },
+      extras_presson: { name: "Uñas press on", price: 300 },
+      pestanas_postizas: { name: "Pestañas postizas", price: 190 }
+    };
+
+    // Disponibilidad de slots (horarios) para cada staff
+    const slotsBase = ["09:00","11:00","13:00","15:00","17:00"]; // 2h cada bloque
+    const slotsVir = ["09:00","11:00","13:00","15:00","17:00"];
+    const slotsMar = ["09:00","11:00","13:00","15:00","17:00"];
+
+    // Mantener ventas del día
+    let ventasHoy = [];
+
+    // =======================
+    // Registro de cliente
+    // =======================
+    let clienteActual = null;
+
+    function guardarRegistro(){
+      const nombre = document.getElementById('nombre').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      if(!nombre){
+        setStatusRegistro("Por favor ingresa el nombre del cliente.");
+        return;
+      }
+      clienteActual = { nombre, telefono, email, fecha: new Date().toLocaleDateString() };
+      document.getElementById('clienteActual').textContent = `Cliente: ${nombre} | Tel: ${telefono || '-'} | Email: ${email || '-'}`;
+      setStatusRegistro("Registro guardado. Puedes continuar con selección de servicios.");
+      actualizarTotal(); // para inicializar totales
+    }
+
+    function setStatusRegistro(msg){
+      document.getElementById('registroStatus').textContent = msg;
+      setTimeout(()=>{ document.getElementById('registroStatus').textContent=''; }, 4000);
+    }
+
+    // =======================
+    // Cálculo de total
+    // =======================
+    function actualizarTotal(){
+      // Leer todas las casillas marcadas y sumar precios
+      const checkboxes = document.querySelectorAll('#servicios-basicos .sel');
+      let total = 0;
+      let diseñoManoCantidad = Number(document.getElementById('cantManos').value || 1);
+      checkboxes.forEach(cb => {
+        if(cb.checked){
+          const servicio = cb.dataset.service;
+          // Mapeo simple de precios
+          const price = obtenerPrecioServicio(servicio);
+          if(servicio === 'diseños_mano'){
+            // precio por uña
+            total += VERLAS.disenos_mano.pricePerUnit * diseñoManoCantidad;
+          } else if(servicio in VERLAS){
+            total += price;
+          } else {
+            // si no se encuentra, intentar price por nombre
+            const found = Object.values(VERLAS).find(v => v.name?.toLowerCase().includes(servicio.replace(/_/g,' ')));
+            total += found?.price ?? 0;
+          }
+        }
+      });
+      // Actualizar etiqueta
+      document.getElementById('totalEstimado').textContent = `$${total}`;
+      // También actualizar el resumen breve de selección
+      // (opcional: podrías enumerar los items aquí)
+    }
+
+    function obtenerPrecioServicio(clave){
+      // Compatibilidad simple: clave es igual a key de VERLAS o similar
+      if(VERLAS[clave]) return VERLAS[clave].price;
+      // casos especiales
+      if(clave === 'francesas_manos') return VERLAS.francesas_manos?.price ?? 85;
+      if(clave === 'espejo_cromado') return VERLAS.espejo_cromado?.price ?? 130;
+      if(clave === 'ojo_gato') return VERLAS.ojo_gato?.price ?? 115;
+      if(clave === 'glitter') return VERLAS.glitter?.price ?? 150;
+      if(clave === 'nailart3d') return VERLAS.nailart3d?.price ?? 260;
+      if(clave === 'aceite_cuticula') return VERLAS.aceite_cuticula?.price ?? 60;
+      if(clave === 'cremas_manos_pies') return VERLAS.cremas_manos_pies?.price ?? 140;
+      if(clave === 'extras_presson') return VERLAS.extras_presson?.price ?? 300;
+      if(clave === 'pestañas_postizas') return VERLAS.pestanas_postizas?.price ?? 190;
+      // por defecto 0
+      return 0;
+    }
+
+    function mostrarResumen(){
+      // Could expand para mostrar listado detallado de items
+      const total = document.getElementById('totalEstimado').textContent;
+      alert(`Resumen breve:\nCliente: ${clienteActual?.nombre ?? 'Sin nombre'}\nTotal estimado: ${total}\nProcede a reservar con el staff deseado.`);
+    }
+
+    // =======================
+    // Calendario y disponibilidad
+    // =======================
+    function initCalendarios(){
+      // llenar slots para Viridiana
+      const horaVir = document.getElementById('horaVir');
+      slotsVir.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = h;
+        opt.textContent = h;
+        horaVir.appendChild(opt);
+      });
+      // llenar slots para Maricruz
+      const horaMar = document.getElementById('horaMar');
+      slotsMar.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = h;
+        opt.textContent = h;
+        horaMar.appendChild(opt);
+      });
+      // fechas mínimas: hoy
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('fechaVir').setAttribute('min', today);
+      document.getElementById('fechaMar').setAttribute('min', today);
+      // suscribir cambios para validar
+      document.getElementById('fechaVir').addEventListener('change', ()=> validarHoraSeleccionada());
+      document.getElementById('fechaMar').addEventListener('change', ()=> validarHoraSeleccionada());
+      // mostrar slots según fecha
+      renderSlotsForStaff();
+    }
+
+    function renderSlotsForStaff(){
+      // Se puede ampliar para desglosar slots por fecha y/o color
+      // Actualmente, mostramos todos los slots como disponibles
+      // No desactivamos slots para fechas de fin de semana para simplicidad
+      // Personaliza según tu política
+      // No hace cambios dinámicos aquí; se dejan siempre disponibles
+    }
+
+    function validarHoraSeleccionada(){
+      // Lógica simple: impedir que se elija una hora si no hay fecha
+      const fVir = document.getElementById('fechaVir').value;
+      const hVir = document.getElementById('horaVir').value;
+      const fMar = document.getElementById('fechaMar').value;
+      const hMar = document.getElementById('horaMar').value;
+      // si hay fecha, permitir; si no, mostrar alerta corta
+      // (Se puede ampliar con disponibilidad real)
+      // No bloquea aún para simplicidad
+    }
+
+    // =======================
+    // Confirmación de reserva (Ticket)
+    // =======================
+    function finalizarReserva(){
+      // Validaciones básicas
+      if(!clienteActual?.nombre){
+        alert("Registra el nombre del cliente en el apartado de Registro antes de reservar.");
+        return;
+      }
+      // Confirmar selección de fecha/hora y staff
+      const staffSeleccionado = obtenerStaffSeleccionado();
+      const fecha = staffSeleccionado?.fecha;
+      const hora = staffSeleccionado?.hora;
+      if(!fecha || !hora){
+        alert("Selecciona fecha y hora en alguno de los staffs para continuar.");
+        return;
+      }
+
+      // Total estimado
+      const total = parseFloat((document.getElementById('totalEstimado').textContent.replace('$','')) || 0);
+      const modoPago = document.querySelector('input[name="pago"]:checked')?.value ?? 'efectivo';
+      const anticipo = Number(document.getElementById('montoAnticipo').value) || 0;
+
+      // Crear ticket
+      const id = 'MV' + Date.now();
+      const ticket = {
+        id,
+        cliente: clienteActual.nombre,
+        fecha,
+        hora,
+        staff: staffSeleccionado.staffName,
+        total: total.toFixed(2),
+        pago: modoPago,
+        anticipo: anticipo.toFixed(2)
+      };
+
+      // Agregar a tabla de ventas
+      ventasHoy.push(ticket);
+      renderTablaVentas();
+
+      // Mostrar ticket en área de ticket
+      const contenido = [
+        `Ticket: ${ticket.id}`,
+        `Cliente: ${ticket.cliente}`,
+        `Fecha: ${ticket.fecha}  Hora: ${ticket.hora}`,
+        `Staff: ${ticket.staff}`,
+        `Total estimado: $${ticket.total}`,
+        `Pago: ${ticket.pago}`,
+        `Anticipo: $${ticket.anticipo}`
+      ].join('\n');
+      document.getElementById('ticketContenido').textContent = contenido;
+
+      // Actualizar estado
+      document.getElementById('statusReserva').textContent = "Reserva creada exitosamente.";
+      // Limpiar/guardar como reservado: ya no se resetea para simulación
+      // Podemos limpiar selección para nueva reserva
+    }
+
+    function obtenerStaffSeleccionado(){
+      // Si se usa selección de staff más adelante, aquí se define
+      // Por ahora, asumimos que el usuario reserva con el staff cuyo slot está seleccionado
+      // Tomaremos primero Viridiana si tiene fecha/hora elegidas, sino Maricruz
+      const fV = document.getElementById('fechaVir').value;
+      const hV = document.getElementById('horaVir').value;
+      const fM = document.getElementById('fechaMar').value;
+      const hM = document.getElementById('horaMar').value;
+
+      // Si Vir está configurado
+      if(fV && hV){
+        return { staffName: 'Viridiana Guerra', fecha: fV, hora: hV };
+      }
+      if(fM && hM){
+        return { staffName: 'Maricruz Lopez', fecha: fM, hora: hM };
+      }
+      // Si ninguno, retornar vacío
+      return null;
+    }
+
+    function renderTablaVentas(){
+      const body = document.getElementById('tablaVentasBody');
+      body.innerHTML = '';
+      ventasHoy.forEach(v => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${v.id}</td>
+          <td>${v.cliente}</td>
+          <td>${v.fecha}</td>
+          <td>${v.hora}</td>
+          <td>${v.staff}</td>
+          <td>$${v.total}</td>
+          <td>${v.pago}</td>
+          <td>$${v.anticipo}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function exportarTablaVentas(){
+      // Exportar la tabla de ventas a CSV
+      const rows = [];
+      const header = ["ID","Cliente","Fecha","Hora","Staff","Total","Pago","Anticipo"];
+      rows.push(header);
+
+      ventasHoy.forEach(v => {
+        rows.push([v.id, v.cliente, v.fecha, v.hora, v.staff, v.total, v.pago, v.anticipo]);
+      });
+
+      // Convertir a CSV
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ventas_diarias_mv_nails_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =======================
+    // Inicialización
+    // =======================
+    function init(){
+      initCalendarios();
+      // Mostrar estado inicial de resumen
+      document.getElementById('clienteActual').textContent = 'Ningún cliente registrado aún.';
+      // Preparar campo de cantidad para “Diseños a mano” (por uña)
+      document.getElementById('cantManos').addEventListener('input', actualizarTotal);
+      // Mostrar el campo de diseño a mano si corresponde
+      // (Se activa cuando se marca la opción de diseños a mano)
+      const chkDisenoMano = document.querySelector('input[data-service="diseños_mano"]');
+      if(chkDisenoMano){
+        chkDisenoMano.addEventListener('change', ()=> {
+          const show = chkDisenoMano.checked;
+          document.getElementById('campoDibujoMano').style.display = show ? 'block' : 'none';
+        });
+      }
+      // Actualizar total inicial
+      actualizarTotal();
+    }
+
+    // Handler para anticipo (mostrar campo si se selecciona anticipo)
+    function toggleAnticipo(show){
+      document.getElementById('campoAnticipo').style.display = show ? 'block' : 'none';
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
